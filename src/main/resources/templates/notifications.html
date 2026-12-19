@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Notifications')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar('notifications')}"></aside>
+    <div class="app-main">
+        <header th:replace="~{fragments/layout :: topbar('Notifications')}"></header>
+        <main class="content-area">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">In-App Notifications</h3>
+                    <form th:action="@{/notifications/read-all}" method="post" th:if="${!#lists.isEmpty(notifications)}">
+                        <button type="submit" class="btn btn-outline btn-sm">Mark All as Read</button>
+                    </form>
+                </div>
+
+                <div th:if="${#lists.isEmpty(notifications)}" class="empty-state">You have no notifications yet.</div>
+
+                <div th:each="n : ${notifications}"
+                     style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding:14px;border:1px solid var(--border);border-radius:12px;margin-bottom:10px;"
+                     th:styleappend="${!n.read} ? 'background:var(--green-50);border-color:#B4DEC4;' : 'background:#fff;'">
+                    <div>
+                        <div style="display:flex;gap:8px;align-items:center;margin-bottom:4px;">
+                            <span class="badge badge-primary" th:text="${n.type.displayName}">Info</span>
+                            <strong th:text="${n.title}">Title</strong>
+                            <span th:if="${!n.read}" class="badge badge-warning">New</span>
+                        </div>
+                        <p style="margin:0 0 6px;color:var(--text-muted);font-size:0.9rem;" th:text="${n.message}">Message</p>
+                        <small style="color:var(--text-light);" th:text="${#temporals.format(n.createdAt, 'dd MMM yyyy, HH:mm')}">Time</small>
+                    </div>
+                    <div style="display:flex;gap:6px;flex-shrink:0;">
+                        <a th:if="${n.linkUrl != null}" th:href="${n.linkUrl}" class="btn btn-outline btn-sm">Open</a>
+                        <form th:if="${!n.read}" th:action="@{/notifications/{id}/read(id=${n.id})}" method="post">
+                            <button type="submit" class="btn btn-ghost btn-sm">Mark Read</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

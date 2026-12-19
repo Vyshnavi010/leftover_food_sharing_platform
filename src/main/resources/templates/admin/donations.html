@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Manage Donations')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar('donations')}"></aside>
+    <div class="app-main">
+        <header th:replace="~{fragments/layout :: topbar('Food Donations & Pickup Monitor')}"></header>
+        <main class="content-area">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">All Platform Donations</h3>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                        <form th:action="@{/admin/donations/expire-check}" method="post">
+                            <button type="submit" class="btn btn-cream btn-sm">⏰ Run Expiration Check Now</button>
+                        </form>
+                        <a th:href="@{/admin/reports/csv}" class="btn btn-outline btn-sm">⬇️ Export CSV</a>
+                    </div>
+                </div>
+
+                <form method="get" th:action="@{/admin/donations}" class="filter-bar">
+                    <div class="form-group">
+                        <label>Search</label>
+                        <input type="text" name="q" th:value="${query}" class="form-control" placeholder="Food name…"/>
+                    </div>
+                    <div class="form-group">
+                        <label>City</label>
+                        <input type="text" name="city" th:value="${selectedCity}" class="form-control" placeholder="City…"/>
+                    </div>
+                    <div class="form-group">
+                        <label>Status</label>
+                        <select name="status" class="form-control">
+                            <option value="">All Statuses</option>
+                            <option th:each="s : ${statuses}" th:value="${s.name()}" th:text="${s.displayName}"
+                                    th:selected="${selectedStatus == s}"></option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Category</label>
+                        <select name="category" class="form-control">
+                            <option value="">All Categories</option>
+                            <option th:each="c : ${categories}" th:value="${c.name()}" th:text="${c.displayName}"
+                                    th:selected="${selectedCategory == c}"></option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Filter</button>
+                    <a th:href="@{/admin/donations}" class="btn btn-ghost">Reset</a>
+                </form>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>ID</th><th>Food</th><th>Donor</th><th>NGO</th><th>Qty</th><th>Deadline</th><th>Status</th><th>Actions</th></tr></thead>
+                        <tbody>
+                        <tr th:each="d : ${donations}">
+                            <td th:text="${d.id}">1</td>
+                            <td>
+                                <strong th:text="${d.foodName}">Food</strong>
+                                <div style="font-size:0.75rem;color:var(--text-muted);" th:text="${d.category.displayName} + ' · ' + ${d.foodType.displayName} + ' · ' + ${d.city}">Info</div>
+                            </td>
+                            <td th:text="${d.donor.displayName}">Donor</td>
+                            <td th:text="${d.acceptedNgo != null ? d.acceptedNgo.organizationName : '—'}">—</td>
+                            <td th:text="${d.quantityKg} + ' kg'">0</td>
+                            <td th:text="${#temporals.format(d.pickupDeadline, 'dd MMM, HH:mm')}">Date</td>
+                            <td><span class="badge" th:classappend="' ' + ${d.status.cssClass}" th:text="${d.status.displayName}">Status</span></td>
+                            <td>
+                                <div style="display:flex;gap:6px;">
+                                    <a th:href="@{/donations/{id}/track(id=${d.id})}" class="btn btn-outline btn-sm">Track</a>
+                                    <form th:if="${d.status.expirable}" th:action="@{/admin/donations/{id}/cancel(id=${d.id})}" method="post"
+                                          data-confirm="Cancel this donation as administrator?">
+                                        <button type="submit" class="btn btn-danger btn-sm">Cancel</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

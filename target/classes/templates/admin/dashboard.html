@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Admin Dashboard')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar('dashboard')}"></aside>
+    <div class="app-main">
+        <header th:replace="~{fragments/layout :: topbar('Administrator Overview')}"></header>
+        <main class="content-area">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <div class="stat-grid">
+                <div class="stat-card">
+                    <div><div class="stat-label">Registered Donors</div><div class="stat-value" th:text="${totalDonors}">0</div><div class="stat-sub">Restaurants, hotels &amp; homes</div></div>
+                    <div class="stat-icon">🍱</div>
+                </div>
+                <div class="stat-card">
+                    <div><div class="stat-label">Verified NGOs</div><div class="stat-value" th:text="${verifiedNgos}">0</div><div class="stat-sub" th:text="${pendingNgos} + ' pending verification'">0 pending</div></div>
+                    <div class="stat-icon">✅</div>
+                </div>
+                <div class="stat-card">
+                    <div><div class="stat-label">Volunteers</div><div class="stat-value" th:text="${totalVolunteers}">0</div><div class="stat-sub" th:text="${availableVolunteers} + ' available now'">0 avail</div></div>
+                    <div class="stat-icon info">🚴</div>
+                </div>
+                <div class="stat-card">
+                    <div><div class="stat-label">Total Donations</div><div class="stat-value" th:text="${totalDonations}">0</div><div class="stat-sub" th:text="${successfulDeliveries} + ' delivered/completed'">0</div></div>
+                    <div class="stat-icon amber">📦</div>
+                </div>
+                <div class="stat-card">
+                    <div><div class="stat-label">Food Rescued</div><div class="stat-value" th:text="${rescuedKg} + ' kg'">0 kg</div><div class="stat-sub" th:text="${co2SavedKg} + ' kg CO₂ saved'">CO2</div></div>
+                    <div class="stat-icon">🌱</div>
+                </div>
+                <div class="stat-card">
+                    <div><div class="stat-label">Est. Meals Shared</div><div class="stat-value" th:text="${estimatedMeals}">0</div><div class="stat-sub" th:text="${waterSavedLiters} + ' L water saved'">Water</div></div>
+                    <div class="stat-icon">🍽️</div>
+                </div>
+                <div class="stat-card">
+                    <div><div class="stat-label">Expired Donations</div><div class="stat-value" th:text="${expiredDonations}">0</div><div class="stat-sub">Auto-blocked for safety</div></div>
+                    <div class="stat-icon danger">⏰</div>
+                </div>
+                <div class="stat-card">
+                    <div><div class="stat-label">Open Complaints</div><div class="stat-value" th:text="${openComplaints}">0</div><div class="stat-sub"><a th:href="@{/admin/complaints}">Review →</a></div></div>
+                    <div class="stat-icon danger">🛡️</div>
+                </div>
+            </div>
+
+            <!-- CHARTS ROW -->
+            <div class="grid-2">
+                <div class="card">
+                    <div class="card-header"><h3 class="card-title">Monthly Food Rescue Trends (kg)</h3></div>
+                    <div class="chart-box"><canvas id="monthlyTrendChart"></canvas></div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><h3 class="card-title">Donation Count by Month</h3></div>
+                    <div class="chart-box"><canvas id="monthlyCountChart"></canvas></div>
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div class="card">
+                    <div class="card-header"><h3 class="card-title">Food Category Distribution</h3></div>
+                    <div class="chart-box"><canvas id="categoryPieChart"></canvas></div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><h3 class="card-title">Donation Status Distribution</h3></div>
+                    <div class="chart-box"><canvas id="statusPieChart"></canvas></div>
+                </div>
+            </div>
+
+            <!-- PENDING NGO VERIFICATION -->
+            <div class="card" th:if="${!#lists.isEmpty(pendingNgoList)}">
+                <div class="card-header">
+                    <h3 class="card-title">⏳ NGOs Pending Verification</h3>
+                    <a th:href="@{/admin/ngos}" class="btn btn-primary btn-sm">Open Verification Queue</a>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>Organization</th><th>Reg Number</th><th>City</th><th>Capacity</th><th>Action</th></tr></thead>
+                        <tbody>
+                        <tr th:each="n : ${pendingNgoList}">
+                            <td th:text="${n.organizationName}">NGO</td>
+                            <td th:text="${n.registrationNumber}">Reg</td>
+                            <td th:text="${n.user.city}">City</td>
+                            <td th:text="${n.dailyCapacityKg} + ' kg/day'">Cap</td>
+                            <td><a th:href="@{/admin/ngos}" class="btn btn-outline btn-sm">Verify / Reject</a></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- RECENT DONATIONS -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Recent Food Donations</h3>
+                    <a th:href="@{/admin/donations}" class="btn btn-outline btn-sm">Manage All</a>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>#</th><th>Food Item</th><th>Donor</th><th>NGO</th><th>Qty</th><th>City</th><th>Status</th><th>Track</th></tr></thead>
+                        <tbody>
+                        <tr th:each="d : ${recentDonations}">
+                            <td th:text="${d.id}">1</td>
+                            <td><strong th:text="${d.foodName}">Food</strong></td>
+                            <td th:text="${d.donor.displayName}">Donor</td>
+                            <td th:text="${d.acceptedNgo != null ? d.acceptedNgo.organizationName : '—'}">—</td>
+                            <td th:text="${d.quantityKg} + ' kg'">0</td>
+                            <td th:text="${d.city}">City</td>
+                            <td><span class="badge" th:classappend="' ' + ${d.status.cssClass}" th:text="${d.status.displayName}">Status</span></td>
+                            <td><a th:href="@{/donations/{id}/track(id=${d.id})}" class="btn btn-ghost btn-sm">View</a></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+<script th:inline="javascript">
+    const monthLabels = /*[[${monthLabels}]]*/ [];
+    const monthKg = /*[[${monthKgValues}]]*/ [];
+    const monthCount = /*[[${monthCountValues}]]*/ [];
+    const catLabels = /*[[${categoryLabels}]]*/ [];
+    const catValues = /*[[${categoryValues}]]*/ [];
+    const statusLabels = /*[[${statusLabels}]]*/ [];
+    const statusValues = /*[[${statusValues}]]*/ [];
+
+    const palette = ['#1B6B4A', '#2D936C', '#5AB58E', '#E68A39', '#F2B880', '#1F6AA5', '#6B4FA1', '#C0392B', '#7B9286'];
+
+    new Chart(document.getElementById('monthlyTrendChart'), {
+        type: 'line',
+        data: {
+            labels: monthLabels,
+            datasets: [{
+                label: 'Rescued Food (kg)',
+                data: monthKg,
+                borderColor: '#1B6B4A',
+                backgroundColor: 'rgba(27, 107, 74, 0.14)',
+                fill: true,
+                tension: 0.35,
+                borderWidth: 3
+            }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+    });
+
+    new Chart(document.getElementById('monthlyCountChart'), {
+        type: 'bar',
+        data: {
+            labels: monthLabels,
+            datasets: [{
+                label: 'Donations Listed',
+                data: monthCount,
+                backgroundColor: '#2D936C',
+                borderRadius: 8
+            }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+    });
+
+    new Chart(document.getElementById('categoryPieChart'), {
+        type: 'doughnut',
+        data: { labels: catLabels, datasets: [{ data: catValues, backgroundColor: palette }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right' } } }
+    });
+
+    new Chart(document.getElementById('statusPieChart'), {
+        type: 'pie',
+        data: { labels: statusLabels, datasets: [{ data: statusValues, backgroundColor: palette }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right' } } }
+    });
+</script>
+</body>
+</html>

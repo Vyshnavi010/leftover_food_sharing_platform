@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('My Donations')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar('my-donations')}"></aside>
+    <div class="app-main">
+        <header th:replace="~{fragments/layout :: topbar('My Donations History')}"></header>
+        <main class="content-area">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <div class="card">
+                <form method="get" th:action="@{/donor/donations}" class="filter-bar">
+                    <div class="form-group">
+                        <label>Search Food Name</label>
+                        <input type="text" name="q" th:value="${query}" class="form-control" placeholder="e.g. Biryani…"/>
+                    </div>
+                    <div class="form-group">
+                        <label>Filter by Status</label>
+                        <select name="status" class="form-control">
+                            <option value="">All Statuses</option>
+                            <option th:each="s : ${statuses}" th:value="${s.name()}" th:text="${s.displayName}"
+                                    th:selected="${selectedStatus == s.name()}"></option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Filter</button>
+                    <a th:href="@{/donor/donations}" class="btn btn-ghost">Reset</a>
+                    <a th:href="@{/donor/donations/new}" class="btn btn-cream">➕ New Donation</a>
+                </form>
+
+                <div th:if="${#lists.isEmpty(donations)}" class="empty-state">No donations match your filter.</div>
+
+                <div class="table-wrap" th:if="${!#lists.isEmpty(donations)}">
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>Image</th>
+                            <th>Food Item</th>
+                            <th>Category / Type</th>
+                            <th>Qty</th>
+                            <th>Deadline</th>
+                            <th>NGO</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="d : ${donations}">
+                            <td>
+                                <img th:src="${d.imagePath != null ? d.imagePath : '/images/sample-veg-meal.svg'}" class="food-thumb" alt="Food"/>
+                            </td>
+                            <td>
+                                <strong th:text="${d.foodName}">Food</strong>
+                                <div style="font-size:0.76rem;color:var(--text-muted);" th:text="${d.city}">City</div>
+                            </td>
+                            <td>
+                                <div th:text="${d.category.displayName}">Category</div>
+                                <span class="badge" th:classappend="${d.foodType.name() == 'VEG'} ? ' badge-veg' : ' badge-nonveg'" th:text="${d.foodType.displayName}">Veg</span>
+                            </td>
+                            <td><strong th:text="${d.quantityKg} + ' kg'">0 kg</strong></td>
+                            <td>
+                                <span th:if="${!d.status.terminal}" class="countdown-pill" th:attr="data-deadline=${#temporals.format(d.pickupDeadline, 'yyyy-MM-dd''T''HH:mm:ss')}">--</span>
+                                <div style="font-size:0.76rem;color:var(--text-light);" th:text="${#temporals.format(d.pickupDeadline, 'dd MMM yyyy, HH:mm')}">Date</div>
+                            </td>
+                            <td th:text="${d.acceptedNgo != null ? d.acceptedNgo.organizationName : '—'}">NGO</td>
+                            <td><span class="badge" th:classappend="' ' + ${d.status.cssClass}" th:text="${d.status.displayName}">Status</span></td>
+                            <td>
+                                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                                    <a th:href="@{/donations/{id}/track(id=${d.id})}" class="btn btn-outline btn-sm">Track</a>
+                                    <form th:if="${d.status.expirable}" th:action="@{/donor/donations/{id}/cancel(id=${d.id})}" method="post"
+                                          data-confirm="Are you sure you want to cancel this donation?">
+                                        <input type="hidden" name="reason" value="Cancelled by donor"/>
+                                        <button type="submit" class="btn btn-danger btn-sm">Cancel</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

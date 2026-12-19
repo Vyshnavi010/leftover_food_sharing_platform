@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 520" fill="none">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="720" y2="520" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#EBF6EF"/>
+      <stop offset="60%" stop-color="#FBF7EE"/>
+      <stop offset="100%" stop-color="#DDF0E4"/>
+    </linearGradient>
+    <linearGradient id="cardGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#F6FBF7"/>
+    </linearGradient>
+  </defs>
+  <rect width="720" height="520" rx="28" fill="url(#bgGrad)"/>
+  <circle cx="620" cy="95" r="110" fill="#B9E4CA" opacity="0.45"/>
+  <circle cx="95" cy="430" r="120" fill="#F7E3BE" opacity="0.55"/>
+
+  <!-- Subtle city route network -->
+  <path d="M135 280 C240 160, 420 155, 565 250" stroke="#1B6B4A" stroke-width="3" stroke-dasharray="9 9" opacity="0.45"/>
+  <path d="M165 360 C310 415, 455 390, 560 310" stroke="#2D936C" stroke-width="2.5" stroke-dasharray="6 8" opacity="0.4"/>
+
+  <!-- Central food rescue basket card -->
+  <g transform="translate(225, 115)">
+    <rect x="0" y="0" width="270" height="270" rx="26" fill="url(#cardGrad)" stroke="#D4E8DA" stroke-width="2"/>
+    <circle cx="135" cy="118" r="76" fill="#E6F4EB"/>
+    <!-- Serving bowl & lid -->
+    <ellipse cx="135" cy="148" rx="54" ry="12" fill="#C9E2D2"/>
+    <path d="M84 128 C84 162, 186 162, 186 128 Z" fill="#1B6B4A"/>
+    <path d="M90 124 C90 92, 180 92, 180 124 Z" fill="#2D936C"/>
+    <rect x="80" y="122" width="110" height="9" rx="4.5" fill="#F4A261"/>
+    <circle cx="135" cy="94" r="7" fill="#F4A261"/>
+    <!-- Steam waves -->
+    <path d="M118 82 C113 73, 123 68, 118 59" stroke="#2D936C" stroke-width="3" stroke-linecap="round" opacity="0.7"/>
+    <path d="M135 78 C130 69, 140 64, 135 55" stroke="#2D936C" stroke-width="3" stroke-linecap="round" opacity="0.85"/>
+    <path d="M152 82 C147 73, 157 68, 152 59" stroke="#2D936C" stroke-width="3" stroke-linecap="round" opacity="0.7"/>
+    <!-- Label -->
+    <rect x="52" y="190" width="166" height="32" rx="16" fill="#1B6B4A"/>
+    <text x="135" y="211" text-anchor="middle" fill="#FFFFFF" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="600">Smart Match: 94 / 100</text>
+    <text x="135" y="244" text-anchor="middle" fill="#4A6357" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="500">Fresh Veg Meals · 18 kg · 2.4 km</text>
+  </g>
+
+  <!-- Donor Node -->
+  <g transform="translate(55, 225)">
+    <rect width="142" height="96" rx="18" fill="#FFFFFF" stroke="#D8E7DC" stroke-width="1.5"/>
+    <circle cx="30" cy="34" r="14" fill="#FDEFD8"/>
+    <text x="30" y="39" text-anchor="middle" fill="#B86B1A" font-family="Segoe UI, Arial" font-size="14" font-weight="700">D</text>
+    <text x="53" y="31" fill="#18382B" font-family="Segoe UI, Arial" font-size="13" font-weight="700">Donor</text>
+    <text x="53" y="47" fill="#5D776A" font-family="Segoe UI, Arial" font-size="11">Restaurant</text>
+    <rect x="16" y="61" width="110" height="20" rx="10" fill="#E9F6EE"/>
+    <text x="71" y="75" text-anchor="middle" fill="#1B6B4A" font-family="Segoe UI, Arial" font-size="10.5" font-weight="600">Warangal · Verified</text>
+  </g>
+
+  <!-- NGO Node -->
+  <g transform="translate(520, 210)">
+    <rect width="148" height="98" rx="18" fill="#FFFFFF" stroke="#D8E7DC" stroke-width="1.5"/>
+    <circle cx="30" cy="34" r="14" fill="#DDF3E6"/>
+    <text x="30" y="39" text-anchor="middle" fill="#1B6B4A" font-family="Segoe UI, Arial" font-size="14" font-weight="700">N</text>
+    <text x="53" y="31" fill="#18382B" font-family="Segoe UI, Arial" font-size="13" font-weight="700">NGO Partner</text>
+    <text x="53" y="47" fill="#5D776A" font-family="Segoe UI, Arial" font-size="11">180 Beneficiaries</text>
+    <rect x="16" y="62" width="116" height="20" rx="10" fill="#1B6B4A"/>
+    <text x="74" y="76" text-anchor="middle" fill="#FFFFFF" font-family="Segoe UI, Arial" font-size="10.5" font-weight="600">Accepted &amp; Ready</text>
+  </g>
+
+  <!-- Floating stat pills -->
+  <g transform="translate(88, 76)">
+    <rect width="150" height="58" rx="16" fill="#FFFFFF" stroke="#D8E7DC" stroke-width="1.5"/>
+    <text x="18" y="26" fill="#1B6B4A" font-family="Segoe UI, Arial" font-size="18" font-weight="800">2.5 kg CO₂</text>
+    <text x="18" y="44" fill="#5D776A" font-family="Segoe UI, Arial" font-size="11">Saved per kg rescued</text>
+  </g>
+
+  <g transform="translate(476, 376)">
+    <rect width="166" height="62" rx="16" fill="#FFFFFF" stroke="#D8E7DC" stroke-width="1.5"/>
+    <text x="18" y="27" fill="#D97A2B" font-family="Segoe UI, Arial" font-size="18" font-weight="800">~45 Meals</text>
+    <text x="18" y="46" fill="#5D776A" font-family="Segoe UI, Arial" font-size="11">Tracked end-to-end live</text>
+  </g>
+</svg>

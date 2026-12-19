@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Available Donations')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar('available')}"></aside>
+    <div class="app-main">
+        <header th:replace="~{fragments/layout :: topbar('Nearby Available Donations')}"></header>
+        <main class="content-area">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <div class="card">
+                <form method="get" th:action="@{/ngo/available}" class="filter-bar">
+                    <div class="form-group">
+                        <label>Search</label>
+                        <input type="text" name="q" th:value="${query}" class="form-control" placeholder="Food name or area…"/>
+                    </div>
+                    <div class="form-group">
+                        <label>City</label>
+                        <input type="text" name="city" th:value="${selectedCity}" class="form-control" placeholder="Warangal / Hyderabad"/>
+                    </div>
+                    <div class="form-group">
+                        <label>Category</label>
+                        <select name="category" class="form-control">
+                            <option value="">All Categories</option>
+                            <option th:each="c : ${categories}" th:value="${c.name()}" th:text="${c.displayName}"
+                                    th:selected="${selectedCategory == c.name()}"></option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Food Type</label>
+                        <select name="foodType" class="form-control">
+                            <option value="">Both</option>
+                            <option th:each="t : ${foodTypes}" th:value="${t.name()}" th:text="${t.displayName}"
+                                    th:selected="${selectedFoodType == t.name()}"></option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Filter</button>
+                    <a th:href="@{/ngo/available}" class="btn btn-ghost">Reset</a>
+                </form>
+
+                <div id="availMap" class="map-box" style="height:290px;margin-bottom:20px;"></div>
+
+                <div th:if="${#lists.isEmpty(donations)}" class="empty-state">No available unclaimed donations match your filters right now.</div>
+
+                <div class="grid-3" th:if="${!#lists.isEmpty(donations)}">
+                    <div class="feature-card donation-map-item" style="padding:16px;" th:each="d : ${donations}"
+                         th:attr="data-id=${d.id}, data-name=${d.foodName}, data-qty=${d.quantityKg}, data-city=${d.city}, data-lat=${d.latitude}, data-lon=${d.longitude}">
+                        <img th:src="${d.imagePath != null ? d.imagePath : '/images/sample-veg-meal.svg'}"
+                             style="width:100%;height:140px;object-fit:cover;border-radius:10px;margin-bottom:10px;border:1px solid var(--border);" alt="Food"/>
+                        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;">
+                            <span class="badge" th:classappend="${d.foodType.name() == 'VEG'} ? ' badge-veg' : ' badge-nonveg'" th:text="${d.foodType.displayName}">Veg</span>
+                            <span class="countdown-pill" th:attr="data-deadline=${#temporals.format(d.pickupDeadline, 'yyyy-MM-dd''T''HH:mm:ss')}">--</span>
+                        </div>
+                        <h4 style="margin:4px 0 6px;color:var(--green-900);" th:text="${d.foodName}">Food</h4>
+                        <div style="font-size:0.84rem;color:var(--text-muted);margin-bottom:8px;">
+                            <strong th:text="${d.quantityKg} + ' kg'">0 kg</strong> · <span th:text="${d.category.displayName}">Cat</span> · <span th:text="${d.city}">City</span><br/>
+                            Storage: <span th:text="${d.storageCondition.displayName}">Hot</span><br/>
+                            Allergens: <strong th:text="${d.allergenInfo}">None</strong>
+                        </div>
+                        <div style="display:flex;gap:8px;margin-top:10px;">
+                            <a th:href="@{/donations/{id}/track(id=${d.id})}" class="btn btn-outline btn-sm" style="flex:1;">Details</a>
+                            <form th:if="${ngo.verificationStatus.name() == 'VERIFIED'}" th:action="@{/ngo/donations/{id}/accept(id=${d.id})}" method="post" style="flex:1;"
+                                  data-confirm="Accept this donation and inspect physically upon pickup?">
+                                <button type="submit" class="btn btn-primary btn-sm btn-block">Accept</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+<script th:inline="javascript">
+    const ngoLat = /*[[${ngo.user.latitude}]]*/ 17.99;
+    const ngoLon = /*[[${ngo.user.longitude}]]*/ 79.56;
+    const map = L.map('availMap').setView([ngoLat || 17.99, ngoLon || 79.56], 11);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap' }).addTo(map);
+    if (ngoLat && ngoLon) {
+        L.circleMarker([ngoLat, ngoLon], { radius: 8, color: '#C86D1F', fillColor: '#E68A39', fillOpacity: 0.9 })
+            .addTo(map).bindPopup('<b>Your NGO Location</b>');
+    }
+    const pts = [];
+    document.querySelectorAll('.donation-map-item').forEach(el => {
+        const lat = parseFloat(el.dataset.lat);
+        const lon = parseFloat(el.dataset.lon);
+        if (!isNaN(lat) && !isNaN(lon)) {
+            pts.push([lat, lon]);
+            const marker = L.circleMarker([lat, lon], { radius: 7, color: '#1B6B4A', fillColor: '#25855C', fillOpacity: 0.9 }).addTo(map);
+            const popup = document.createElement('div');
+            const title = document.createElement('b');
+            title.textContent = el.dataset.name || 'Food Donation';
+            popup.appendChild(title);
+            popup.appendChild(document.createElement('br'));
+            popup.appendChild(document.createTextNode(`${el.dataset.qty} kg · ${el.dataset.city}`));
+            popup.appendChild(document.createElement('br'));
+            const link = document.createElement('a');
+            link.href = `/donations/${encodeURIComponent(el.dataset.id)}/track`;
+            link.textContent = 'View Details';
+            popup.appendChild(link);
+            marker.bindPopup(popup);
+        }
+    });
+    if (pts.length > 0) {
+        map.fitBounds(L.latLngBounds(pts).pad(0.25));
+    }
+</script>
+</body>
+</html>

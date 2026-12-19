@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Rescue Surplus Food, Feed Communities')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: publicNav}"></header>
+
+<!-- HERO -->
+<section class="hero">
+    <div class="container hero-grid">
+        <div>
+            <span class="hero-pill">🌱 Smart Food Rescue · Warangal &amp; Hyderabad</span>
+            <h1>Turn Surplus Meals into <span>Shared Hope</span>, Not Landfill Waste</h1>
+            <p>
+                FoodShare connects restaurants, hotels, hostels, event organizers, and households with verified NGOs and volunteers using a weighted smart matching algorithm — complete with food safety tracking, live maps, and real-time analytics.
+            </p>
+            <div class="hero-cta">
+                <a th:href="@{/register(role='DONOR')}" class="btn btn-primary btn-lg">🍱 Donate Surplus Food</a>
+                <a th:href="@{/register(role='NGO')}" class="btn btn-outline btn-lg">🤝 Partner as NGO</a>
+                <a th:href="@{/login}" class="btn btn-cream btn-lg">Sign In</a>
+            </div>
+            <div class="hero-trust">
+                <span>✔ Verified NGO Network</span>
+                <span>✔ Haversine Smart Matching</span>
+                <span>✔ Allergen &amp; Deadline Safety</span>
+            </div>
+        </div>
+        <div class="hero-image-card">
+            <img th:src="@{/images/hero-food-sharing.svg}" alt="Smart surplus food rescue network illustration"/>
+        </div>
+    </div>
+</section>
+
+<!-- LIVE PLATFORM STATISTICS -->
+<section class="section section-white" style="padding:48px 0;">
+    <div class="container">
+        <div class="impact-grid">
+            <div class="impact-card">
+                <div class="impact-val" th:text="${stats.rescuedKg} + ' kg'">0 kg</div>
+                <div class="impact-label">Surplus Food Rescued</div>
+            </div>
+            <div class="impact-card">
+                <div class="impact-val" th:text="${stats.estimatedMeals}">0</div>
+                <div class="impact-label">Estimated Meals Shared</div>
+            </div>
+            <div class="impact-card">
+                <div class="impact-val" th:text="${stats.verifiedNgos}">0</div>
+                <div class="impact-label">Verified Partner NGOs</div>
+            </div>
+            <div class="impact-card">
+                <div class="impact-val" th:text="${stats.co2SavedKg} + ' kg'">0 kg</div>
+                <div class="impact-label">Est. CO₂ Emissions Avoided</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how-it-works" class="section section-cream">
+    <div class="container">
+        <div class="section-head">
+            <div class="section-eyebrow">End-to-End Rescue Flow</div>
+            <h2>How Our Smart Matching Platform Works</h2>
+            <p>Every donation moves transparently from listing to confirmed delivery with automated safety expiration guards.</p>
+        </div>
+        <div class="grid-4">
+            <div class="feature-card">
+                <span class="step-num">1</span>
+                <h3>Post Surplus Food</h3>
+                <p style="color:var(--text-muted);font-size:0.9rem;margin:0;">Donors enter quantity, veg/non-veg type, preparation time, storage condition, allergens, pickup deadline, and map pin.</p>
+            </div>
+            <div class="feature-card">
+                <span class="step-num">2</span>
+                <h3>Smart NGO Scoring</h3>
+                <p style="color:var(--text-muted);font-size:0.9rem;margin:0;">Weighted algorithm scores verified NGOs by Distance (30%), Requirement (25%), Urgency (20%), Availability (15%) &amp; Compatibility (10%).</p>
+            </div>
+            <div class="feature-card">
+                <span class="step-num">3</span>
+                <h3>Volunteer Dispatch</h3>
+                <p style="color:var(--text-muted);font-size:0.9rem;margin:0;">Accepted NGO assigns an available volunteer. If an NGO declines, the system automatically offers it to the next eligible NGO.</p>
+            </div>
+            <div class="feature-card">
+                <span class="step-num">4</span>
+                <h3>Inspect, Deliver &amp; Track</h3>
+                <p style="color:var(--text-muted);font-size:0.9rem;margin:0;">Live 9-stage status timeline tracks pickup through NGO delivery confirmation and updates environmental impact analytics.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- USER ROLES -->
+<section id="roles" class="section section-white">
+    <div class="container">
+        <div class="section-head">
+            <div class="section-eyebrow">Four Dedicated Dashboards</div>
+            <h2>Built for Every Role in the Food Rescue Chain</h2>
+            <p>Role-based Spring Security ensures clean workflows and strict data isolation for donors, NGOs, volunteers, and admins.</p>
+        </div>
+        <div class="grid-4">
+            <div class="feature-card">
+                <div class="icon-chip">🍱</div>
+                <h3>Food Donors</h3>
+                <p style="color:var(--text-muted);font-size:0.88rem;">Restaurants, hotels, hostels, event organizers &amp; households posting surplus meals with photo and allergen details.</p>
+                <a th:href="@{/register(role='DONOR')}" class="btn btn-outline btn-sm" style="margin-top:8px;">Register Donor</a>
+            </div>
+            <div class="feature-card">
+                <div class="icon-chip">🤝</div>
+                <h3>Verified NGOs</h3>
+                <p style="color:var(--text-muted);font-size:0.88rem;">Configure capacity, veg/non-veg needs &amp; categories. Review smart matches, accept safely, and dispatch volunteers.</p>
+                <a th:href="@{/register(role='NGO')}" class="btn btn-outline btn-sm" style="margin-top:8px;">Register NGO</a>
+            </div>
+            <div class="feature-card">
+                <div class="icon-chip amber">🚴</div>
+                <h3>Volunteers</h3>
+                <p style="color:var(--text-muted);font-size:0.88rem;">View pickup &amp; drop locations on Leaflet maps, accept assignments, and update collection and delivery statuses.</p>
+                <a th:href="@{/register(role='VOLUNTEER')}" class="btn btn-outline btn-sm" style="margin-top:8px;">Join Volunteer</a>
+            </div>
+            <div class="feature-card">
+                <div class="icon-chip amber">📊</div>
+                <h3>Administrators</h3>
+                <p style="color:var(--text-muted);font-size:0.88rem;">Verify NGOs, oversee safety alerts &amp; expired food, resolve complaints, and export monthly CSV rescue reports.</p>
+                <a th:href="@{/login}" class="btn btn-primary btn-sm" style="margin-top:8px;">Admin Sign In</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- BENEFITS & SAFETY -->
+<section class="section section-cream">
+    <div class="container grid-2" style="align-items:center;">
+        <div>
+            <div class="section-eyebrow">Why It Matters</div>
+            <h2 style="color:var(--green-900);margin:0 0 14px;">Safety-First Sustainability</h2>
+            <p style="color:var(--text-muted);">
+                Unlike simple classified boards, FoodShare never automatically declares food safe based solely on images or timestamps. Instead, it enforces preparation-to-deadline checks, allergen transparency, scheduled auto-expiration, and manual safety rejection at every handoff.
+            </p>
+            <ul style="color:var(--text-main);padding-left:20px;line-height:2;">
+                <li><strong>Race-Condition Safe:</strong> Database locking prevents two NGOs from claiming the same donation.</li>
+                <li><strong>Fallback Matching:</strong> Declined offers seamlessly cascade to the next highest-ranked NGO.</li>
+                <li><strong>Environmental Impact:</strong> Tracks meals shared, CO₂ emissions avoided, and water conserved.</li>
+            </ul>
+        </div>
+        <div class="card" style="padding:28px;">
+            <h3 style="margin:0 0 16px;color:var(--green-900);">Smart Matching Score Formula</h3>
+            <div style="margin-bottom:12px;">
+                <div style="display:flex;justify-content:space-between;font-size:0.88rem;font-weight:700;"><span>Geographical Distance (Haversine)</span><span>30%</span></div>
+                <div class="score-bar-track"><div class="score-bar-fill" style="width:100%;"></div></div>
+            </div>
+            <div style="margin-bottom:12px;">
+                <div style="display:flex;justify-content:space-between;font-size:0.88rem;font-weight:700;"><span>NGO Food Requirement &amp; Capacity</span><span>25%</span></div>
+                <div class="score-bar-track"><div class="score-bar-fill" style="width:83%;"></div></div>
+            </div>
+            <div style="margin-bottom:12px;">
+                <div style="display:flex;justify-content:space-between;font-size:0.88rem;font-weight:700;"><span>Pickup Deadline Urgency</span><span>20%</span></div>
+                <div class="score-bar-track"><div class="score-bar-fill" style="width:67%;"></div></div>
+            </div>
+            <div style="margin-bottom:12px;">
+                <div style="display:flex;justify-content:space-between;font-size:0.88rem;font-weight:700;"><span>NGO Availability &amp; Hours</span><span>15%</span></div>
+                <div class="score-bar-track"><div class="score-bar-fill" style="width:50%;"></div></div>
+            </div>
+            <div>
+                <div style="display:flex;justify-content:space-between;font-size:0.88rem;font-weight:700;"><span>Food Type Compatibility</span><span>10%</span></div>
+                <div class="score-bar-track"><div class="score-bar-fill" style="width:33%;"></div></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

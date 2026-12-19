@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Matched Requests')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar('matches')}"></aside>
+    <div class="app-main">
+        <header th:replace="~{fragments/layout :: topbar('Smart-Matched Donation Requests')}"></header>
+        <main class="content-area">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <div class="alert alert-info">
+                <span>🧠 <strong>Weighted Scoring:</strong> Distance (30%) · Requirement &amp; Capacity (25%) · Pickup Urgency (20%) · Availability (15%) · Food Type Compatibility (10%). Always inspect food physically on pickup before distribution.</span>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Active Matched Offers</h3>
+                </div>
+                <div th:if="${#lists.isEmpty(activeMatches)}" class="empty-state">
+                    No active smart matches awaiting your response. Check <a th:href="@{/ngo/available}">Available Donations</a>.
+                </div>
+
+                <div th:each="m : ${activeMatches}" style="border:1.5px solid var(--border);border-radius:14px;padding:18px;margin-bottom:14px;background:var(--cream-50);">
+                    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:14px;">
+                        <div style="flex:1;min-width:240px;">
+                            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px;">
+                                <span class="badge badge-primary" th:text="'Rank #' + ${m.rankOrder}">#1</span>
+                                <span class="badge" th:classappend="${m.donation.foodType.name() == 'VEG'} ? ' badge-veg' : ' badge-nonveg'" th:text="${m.donation.foodType.displayName}">Veg</span>
+                                <span class="countdown-pill" th:attr="data-deadline=${#temporals.format(m.donation.pickupDeadline, 'yyyy-MM-dd''T''HH:mm:ss')}">--</span>
+                            </div>
+                            <h3 style="margin:0 0 4px;color:var(--green-900);" th:text="${m.donation.foodName}">Food</h3>
+                            <p style="margin:0;font-size:0.86rem;color:var(--text-muted);">
+                                <strong th:text="${m.donation.quantityKg} + ' kg'">0 kg</strong> (~<span th:text="${m.donation.estimatedMeals}">0</span> meals) ·
+                                <strong th:text="${m.distanceKm} + ' km'">2 km</strong> away ·
+                                Donor: <span th:text="${m.donation.donor.displayName}">Donor</span><br/>
+                                Storage: <span th:text="${m.donation.storageCondition.displayName}">Hot</span> ·
+                                Allergens: <strong style="color:var(--amber-600);" th:text="${m.donation.allergenInfo}">None</strong><br/>
+                                Address: <span th:text="${m.donation.pickupAddress}">Address</span>
+                            </p>
+                        </div>
+                        <div style="min-width:210px;background:#fff;padding:12px 14px;border-radius:12px;border:1px solid var(--border);text-align:center;">
+                            <div style="font-size:0.74rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;">Match Score</div>
+                            <div style="font-size:1.85rem;font-weight:800;color:var(--green-700);" th:text="${m.totalScore}">0</div>
+                            <div class="score-bar-track"><div class="score-bar-fill" th:style="'width:' + ${m.totalScore} + '%;'"></div></div>
+                            <div style="font-size:0.72rem;color:var(--text-light);margin-top:6px;">
+                                D:<span th:text="${m.distanceScore}">0</span> · R:<span th:text="${m.requirementScore}">0</span> · U:<span th:text="${m.urgencyScore}">0</span> · A:<span th:text="${m.availabilityScore}">0</span> · C:<span th:text="${m.compatibilityScore}">0</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px;padding-top:12px;border-top:1px solid var(--border);">
+                        <form th:action="@{/ngo/donations/{id}/accept(id=${m.donation.id})}" method="post"
+                              data-confirm="Accept this donation? You will be asked to assign a volunteer and inspect food safety at pickup.">
+                            <button type="submit" class="btn btn-primary btn-sm">✅ Accept Request</button>
+                        </form>
+                        <form th:action="@{/ngo/donations/{id}/reject(id=${m.donation.id})}" method="post" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                            <input type="text" name="reason" class="form-control" style="width:230px;padding:6px 10px;" placeholder="Decline reason (optional)"/>
+                            <label style="display:inline-flex;align-items:center;gap:4px;margin:0;font-size:0.8rem;color:var(--danger-600);">
+                                <input type="checkbox" name="safetyConcern" value="true"/> Safety concern
+                            </label>
+                            <button type="submit" class="btn btn-danger btn-sm">Decline</button>
+                        </form>
+                        <a th:href="@{/donations/{id}/track(id=${m.donation.id})}" class="btn btn-ghost btn-sm">View Map &amp; Details</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card" th:if="${!#lists.isEmpty(pastMatches)}">
+                <div class="card-header"><h3 class="card-title">Past Match Decisions</h3></div>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>Food Item</th><th>Score</th><th>Distance</th><th>Status</th><th>Notes</th></tr></thead>
+                        <tbody>
+                        <tr th:each="pm : ${pastMatches}">
+                            <td th:text="${pm.donation.foodName}">Food</td>
+                            <td th:text="${pm.totalScore} + '/100'">0</td>
+                            <td th:text="${pm.distanceKm} + ' km'">0 km</td>
+                            <td><span class="badge badge-secondary" th:text="${pm.matchStatus.displayName}">Status</span></td>
+                            <td th:text="${pm.responseNotes != null ? pm.responseNotes : '—'}">—</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

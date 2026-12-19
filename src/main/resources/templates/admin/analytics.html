@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Analytics & Monthly Reports')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar('analytics')}"></aside>
+    <div class="app-main">
+        <header th:replace="~{fragments/layout :: topbar('Analytics & Monthly Food Rescue Reports')}"></header>
+        <main class="content-area">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <!-- MONTHLY REPORT SUMMARY CARD -->
+            <div class="card" style="background:linear-gradient(130deg,#11432F,#1B6B4A);color:#fff;border:none;">
+                <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px;">
+                    <div>
+                        <div style="font-size:0.78rem;text-transform:uppercase;letter-spacing:0.06em;opacity:0.85;">Monthly Food Rescue Report</div>
+                        <h2 style="margin:4px 0 6px;" th:text="${monthlyReport.monthName}">Month Year</h2>
+                        <p style="margin:0;opacity:0.9;font-size:0.92rem;">
+                            <strong th:text="${monthlyReport.rescuedKg} + ' kg'">0 kg</strong> rescued ·
+                            <strong th:text="${monthlyReport.estimatedMeals}">0</strong> est. meals ·
+                            <strong th:text="${monthlyReport.co2SavedKg} + ' kg'">0 kg</strong> CO₂ avoided ·
+                            <strong th:text="${monthlyReport.expiredCount}">0</strong> expired
+                        </p>
+                    </div>
+                    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                        <a th:href="@{/admin/reports/csv(year=${currentYear}, month=${currentMonth})}" class="btn btn-cream">⬇️ Download This Month (CSV)</a>
+                        <a th:href="@{/admin/reports/csv}" class="btn btn-outline" style="background:rgba(255,255,255,0.12);border-color:rgba(255,255,255,0.4);color:#fff;">⬇️ Download All Data (CSV)</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="stat-grid">
+                <div class="stat-card"><div><div class="stat-label">Cumulative Food Rescued</div><div class="stat-value" th:text="${rescuedKg} + ' kg'">0</div></div><div class="stat-icon">🍱</div></div>
+                <div class="stat-card"><div><div class="stat-label">CO₂ Emissions Avoided</div><div class="stat-value" th:text="${co2SavedKg} + ' kg'">0</div></div><div class="stat-icon">🌍</div></div>
+                <div class="stat-card"><div><div class="stat-label">Water Footprint Saved</div><div class="stat-value" th:text="${waterSavedLiters} + ' L'">0</div></div><div class="stat-icon info">💧</div></div>
+                <div class="stat-card"><div><div class="stat-label">Total Meals Shared</div><div class="stat-value" th:text="${estimatedMeals}">0</div></div><div class="stat-icon amber">🍽️</div></div>
+            </div>
+
+            <div class="grid-2">
+                <div class="card">
+                    <h3 class="card-title" style="margin-bottom:12px;">6-Month Rescue Volume (kg)</h3>
+                    <div class="chart-box"><canvas id="repKgChart"></canvas></div>
+                </div>
+                <div class="card">
+                    <h3 class="card-title" style="margin-bottom:12px;">Category Breakdown</h3>
+                    <div class="chart-box"><canvas id="repCatChart"></canvas></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3 class="card-title" style="margin-bottom:12px;">Export Custom Monthly Report</h3>
+                <form th:action="@{/admin/reports/csv}" method="get" class="filter-bar" style="margin-bottom:0;">
+                    <div class="form-group">
+                        <label>Year</label>
+                        <input type="number" name="year" th:value="${currentYear}" min="2024" max="2035" class="form-control" required/>
+                    </div>
+                    <div class="form-group">
+                        <label>Month (1–12)</label>
+                        <input type="number" name="month" th:value="${currentMonth}" min="1" max="12" class="form-control" required/>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Generate &amp; Download CSV</button>
+                </form>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+<script th:inline="javascript">
+    const monthLabels = /*[[${monthLabels}]]*/ [];
+    const monthKg = /*[[${monthKgValues}]]*/ [];
+    const catLabels = /*[[${categoryLabels}]]*/ [];
+    const catValues = /*[[${categoryValues}]]*/ [];
+
+    new Chart(document.getElementById('repKgChart'), {
+        type: 'bar',
+        data: { labels: monthLabels, datasets: [{ label: 'kg rescued', data: monthKg, backgroundColor: '#1B6B4A', borderRadius: 8 }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+    });
+
+    new Chart(document.getElementById('repCatChart'), {
+        type: 'pie',
+        data: { labels: catLabels, datasets: [{ data: catValues, backgroundColor: ['#1B6B4A','#2D936C','#5AB58E','#E68A39','#F2B880','#1F6AA5','#6B4FA1'] }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right' } } }
+    });
+</script>
+</body>
+</html>

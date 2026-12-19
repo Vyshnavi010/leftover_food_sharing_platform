@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Donor Dashboard')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar('dashboard')}"></aside>
+    <div class="app-main">
+        <header th:replace="~{fragments/layout :: topbar('Donor Dashboard')}"></header>
+        <main class="content-area">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <div class="card" style="background:linear-gradient(125deg,#175B3F,#25855C);color:#fff;border:none;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;">
+                <div>
+                    <h2 style="margin:0 0 6px;font-size:1.45rem;">Hello, <span th:text="${donor.displayName}">Donor</span> 👋</h2>
+                    <p style="margin:0;opacity:0.9;font-size:0.92rem;">Every meal shared reduces methane waste and feeds neighbors across <span th:text="${currentUser.city}">Warangal</span>.</p>
+                </div>
+                <a th:href="@{/donor/donations/new}" class="btn btn-cream btn-lg">➕ Post Surplus Food</a>
+            </div>
+
+            <div class="stat-grid">
+                <div class="stat-card">
+                    <div>
+                        <div class="stat-label">Total Food Donated</div>
+                        <div class="stat-value" th:text="${totalDonatedKg} + ' kg'">0 kg</div>
+                        <div class="stat-sub" th:text="${totalDonations} + ' total listings'">0 total</div>
+                    </div>
+                    <div class="stat-icon">🍱</div>
+                </div>
+                <div class="stat-card">
+                    <div>
+                        <div class="stat-label">Est. Meals Provided</div>
+                        <div class="stat-value" th:text="${estimatedMeals}">0</div>
+                        <div class="stat-sub">~2.5 meals per kg</div>
+                    </div>
+                    <div class="stat-icon amber">🍽️</div>
+                </div>
+                <div class="stat-card">
+                    <div>
+                        <div class="stat-label">Active / Completed</div>
+                        <div class="stat-value" th:text="${activeCount} + ' / ' + ${completedCount}">0 / 0</div>
+                        <div class="stat-sub" th:text="${expiredCount} + ' expired'">0 expired</div>
+                    </div>
+                    <div class="stat-icon info">🚚</div>
+                </div>
+                <div class="stat-card">
+                    <div>
+                        <div class="stat-label">CO₂ Saved</div>
+                        <div class="stat-value" th:text="${co2SavedKg} + ' kg'">0 kg</div>
+                        <div class="stat-sub" th:text="${waterSavedLiters} + ' L water saved'">0 L water</div>
+                    </div>
+                    <div class="stat-icon">🌱</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Recent Food Donations</h3>
+                    <a th:href="@{/donor/donations}" class="btn btn-outline btn-sm">View All History</a>
+                </div>
+                <div th:if="${#lists.isEmpty(donations)}" class="empty-state">
+                    <p>You haven't posted any surplus food yet.</p>
+                    <a th:href="@{/donor/donations/new}" class="btn btn-primary btn-sm">Add Your First Donation</a>
+                </div>
+                <div class="table-wrap" th:if="${!#lists.isEmpty(donations)}">
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>Food Item</th>
+                            <th>Type</th>
+                            <th>Quantity</th>
+                            <th>Pickup Deadline</th>
+                            <th>Matched NGO</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="d : ${donations}">
+                            <td>
+                                <strong th:text="${d.foodName}">Food</strong>
+                                <div style="font-size:0.78rem;color:var(--text-muted);" th:text="${d.category.displayName}">Cat</div>
+                            </td>
+                            <td>
+                                <span class="badge" th:classappend="${d.foodType.name() == 'VEG'} ? ' badge-veg' : ' badge-nonveg'"
+                                      th:text="${d.foodType.displayName}">Veg</span>
+                            </td>
+                            <td><strong th:text="${d.quantityKg} + ' kg'">0 kg</strong><div style="font-size:0.76rem;color:var(--text-light);" th:text="'~' + ${d.estimatedMeals} + ' meals'"></div></td>
+                            <td>
+                                <span th:if="${!d.status.terminal}" class="countdown-pill" th:attr="data-deadline=${#temporals.format(d.pickupDeadline, 'yyyy-MM-dd''T''HH:mm:ss')}">--</span>
+                                <div style="font-size:0.76rem;color:var(--text-light);" th:text="${#temporals.format(d.pickupDeadline, 'dd MMM, HH:mm')}">Time</div>
+                            </td>
+                            <td th:text="${d.acceptedNgo != null ? d.acceptedNgo.organizationName : 'Matching…'}">NGO</td>
+                            <td><span class="badge" th:classappend="' ' + ${d.status.cssClass}" th:text="${d.status.displayName}">Status</span></td>
+                            <td><a th:href="@{/donations/{id}/track(id=${d.id})}" class="btn btn-outline btn-sm">Track</a></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('My Profile')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar('profile')}"></aside>
+    <div class="app-main">
+        <header th:replace="~{fragments/layout :: topbar('Profile Management')}"></header>
+        <main class="content-area">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Account Details</h3>
+                    <span class="badge badge-primary" th:text="${currentUser.role.displayName}">Role</span>
+                </div>
+
+                <form th:action="@{/profile}" th:object="${profileDto}" method="post">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Full Name *</label>
+                            <input type="text" th:field="*{fullName}" class="form-control" required/>
+                        </div>
+                        <div class="form-group">
+                            <label>Email (read-only)</label>
+                            <input type="email" th:value="${currentUser.email}" class="form-control" disabled style="background:#f3f5f4;"/>
+                        </div>
+                        <div class="form-group">
+                            <label>Phone Number *</label>
+                            <input type="text" th:field="*{phone}" class="form-control" required/>
+                        </div>
+                        <div class="form-group">
+                            <label>City</label>
+                            <input type="text" th:field="*{city}" class="form-control"/>
+                        </div>
+                        <div class="form-group full">
+                            <label>Address</label>
+                            <input type="text" th:field="*{address}" class="form-control"/>
+                        </div>
+
+                        <!-- Donor Specific -->
+                        <th:block th:if="${currentUser.role.name() == 'DONOR'}">
+                            <div class="form-group">
+                                <label>Donor Type</label>
+                                <select th:field="*{donorType}" class="form-control">
+                                    <option th:each="t : ${donorTypes}" th:value="${t}" th:text="${t.displayName}"></option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Organization / Kitchen Name</label>
+                                <input type="text" th:field="*{donorOrganizationName}" class="form-control"/>
+                            </div>
+                            <div class="form-group">
+                                <label>Landmark</label>
+                                <input type="text" th:field="*{landmark}" class="form-control"/>
+                            </div>
+                            <div class="form-group">
+                                <label>Default Pickup Notes</label>
+                                <input type="text" th:field="*{defaultPickupNotes}" class="form-control"/>
+                            </div>
+                        </th:block>
+
+                        <!-- Volunteer Specific -->
+                        <th:block th:if="${currentUser.role.name() == 'VOLUNTEER'}">
+                            <div class="form-group">
+                                <label>Availability Status</label>
+                                <select th:field="*{availabilityStatus}" class="form-control">
+                                    <option th:each="s : ${availabilityStatuses}" th:value="${s}" th:text="${s.displayName}"></option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Vehicle Type</label>
+                                <select th:field="*{vehicleType}" class="form-control">
+                                    <option th:each="v : ${vehicleTypes}" th:value="${v}" th:text="${v.displayName}"></option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Vehicle Number</label>
+                                <input type="text" th:field="*{vehicleNumber}" class="form-control"/>
+                            </div>
+                            <div class="form-group">
+                                <label>Max Carry Capacity (kg)</label>
+                                <input type="number" step="1" min="1" th:field="*{maxCapacityKg}" class="form-control"/>
+                            </div>
+                        </th:block>
+                    </div>
+
+                    <div th:if="${currentUser.role.name() == 'NGO'}" class="alert alert-info">
+                        <span>To update NGO verification details, capacity, or food preferences, visit <a th:href="@{/ngo/requirements}" style="font-weight:800;">Capacity &amp; Needs →</a></span>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-lg">Save Changes</button>
+                </form>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

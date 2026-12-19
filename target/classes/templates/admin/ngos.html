@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('NGO Verification')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar('ngos')}"></aside>
+    <div class="app-main">
+        <header th:replace="~{fragments/layout :: topbar('NGO Registration & Verification')}"></header>
+        <main class="content-area">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Registered NGOs</h3>
+                    <input type="text" class="form-control" style="max-width:260px;" placeholder="Search NGOs…" data-table-filter="#ngoTable"/>
+                </div>
+                <div class="table-wrap">
+                    <table id="ngoTable">
+                        <thead>
+                        <tr>
+                            <th>Organization</th>
+                            <th>Reg. Number</th>
+                            <th>Contact &amp; City</th>
+                            <th>Capacity / Pref</th>
+                            <th>Verification</th>
+                            <th>Admin Action</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="n : ${ngos}">
+                            <td>
+                                <strong th:text="${n.organizationName}">NGO</strong>
+                                <div style="font-size:0.76rem;color:var(--text-muted);" th:text="${n.beneficiariesCount} + ' beneficiaries'">0</div>
+                            </td>
+                            <td><code th:text="${n.registrationNumber}">REG</code></td>
+                            <td>
+                                <div th:text="${n.contactPerson} + ' (' + ${n.user.phone} + ')'">Contact</div>
+                                <small style="color:var(--text-muted);" th:text="${n.user.city} + ' · ' + ${n.user.email}">City</small>
+                            </td>
+                            <td>
+                                <div th:text="${n.dailyCapacityKg} + ' kg/day'">50 kg</div>
+                                <small style="color:var(--text-muted);" th:text="${n.preferredFoodTypes.displayName} + ' · ' + ${n.serviceRadiusKm} + ' km'">BOTH</small>
+                            </td>
+                            <td>
+                                <span class="badge"
+                                      th:classappend="${n.verificationStatus.name() == 'VERIFIED'} ? ' badge-success' : (${n.verificationStatus.name() == 'PENDING'} ? ' badge-warning' : ' badge-danger')"
+                                      th:text="${n.verificationStatus.displayName}">PENDING</span>
+                            </td>
+                            <td>
+                                <form th:action="@{/admin/ngos/{id}/verify(id=${n.id})}" method="post" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+                                    <input type="text" name="notes" class="form-control" style="padding:5px 8px;width:150px;font-size:0.8rem;" placeholder="Review note"/>
+                                    <button type="submit" name="status" value="VERIFIED" class="btn btn-primary btn-sm"
+                                            th:if="${n.verificationStatus.name() != 'VERIFIED'}">Approve</button>
+                                    <button type="submit" name="status" value="REJECTED" class="btn btn-danger btn-sm"
+                                            th:if="${n.verificationStatus.name() != 'REJECTED'}">Reject</button>
+                                </form>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

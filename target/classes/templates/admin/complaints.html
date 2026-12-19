@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Complaints & Feedback')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar('complaints')}"></aside>
+    <div class="app-main">
+        <header th:replace="~{fragments/layout :: topbar('Complaints & Feedback Management')}"></header>
+        <main class="content-area">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <div class="card">
+                <div class="card-header"><h3 class="card-title">User Complaints &amp; Safety Reports</h3></div>
+                <div th:if="${#lists.isEmpty(complaints)}" class="empty-state">No complaints filed.</div>
+                <div class="table-wrap" th:if="${!#lists.isEmpty(complaints)}">
+                    <table>
+                        <thead><tr><th>Filed By</th><th>Category</th><th>Subject &amp; Details</th><th>Status</th><th>Resolve</th></tr></thead>
+                        <tbody>
+                        <tr th:each="c : ${complaints}">
+                            <td>
+                                <strong th:text="${c.user.fullName}">User</strong>
+                                <div style="font-size:0.76rem;color:var(--text-muted);" th:text="${c.user.role.displayName}">Role</div>
+                            </td>
+                            <td><span class="badge badge-danger" th:text="${c.category.displayName}">Cat</span></td>
+                            <td>
+                                <strong th:text="${c.subject}">Subj</strong>
+                                <div style="font-size:0.82rem;color:var(--text-muted);" th:text="${c.description}">Desc</div>
+                            </td>
+                            <td><span class="badge badge-warning" th:text="${c.status.displayName}">Open</span></td>
+                            <td>
+                                <form th:action="@{/admin/complaints/{id}/resolve(id=${c.id})}" method="post" style="display:flex;flex-direction:column;gap:6px;min-width:210px;">
+                                    <select name="status" class="form-control" style="padding:5px 8px;font-size:0.82rem;">
+                                        <option th:each="st : ${complaintStatuses}" th:value="${st.name()}" th:text="${st.displayName}"
+                                                th:selected="${c.status == st}"></option>
+                                    </select>
+                                    <input type="text" name="adminResponse" th:value="${c.adminResponse}" class="form-control" style="padding:5px 8px;font-size:0.82rem;" placeholder="Admin response note"/>
+                                    <button type="submit" class="btn btn-primary btn-sm">Update Status</button>
+                                </form>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header"><h3 class="card-title">Recent Platform Feedback</h3></div>
+                <div th:if="${#lists.isEmpty(feedbacks)}" class="empty-state">No feedback submitted yet.</div>
+                <div class="table-wrap" th:if="${!#lists.isEmpty(feedbacks)}">
+                    <table>
+                        <thead><tr><th>User</th><th>Rating</th><th>Subject</th><th>Comments</th><th>Date</th></tr></thead>
+                        <tbody>
+                        <tr th:each="f : ${feedbacks}">
+                            <td><strong th:text="${f.user.fullName}">User</strong><div style="font-size:0.75rem;color:var(--text-muted);" th:text="${f.user.role.displayName}">Role</div></td>
+                            <td th:text="${f.rating} + ' / 5'">5 / 5</td>
+                            <td th:text="${f.subject}">Subj</td>
+                            <td th:text="${f.comments}">Comments</td>
+                            <td th:text="${#temporals.format(f.createdAt, 'dd MMM yyyy')}">Date</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

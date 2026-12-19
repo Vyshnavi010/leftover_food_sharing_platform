@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Feedback & Complaints')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar('feedback')}"></aside>
+    <div class="app-main">
+        <header th:replace="~{fragments/layout :: topbar('Feedback & Support Complaints')}"></header>
+        <main class="content-area">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <div class="grid-2">
+                <!-- FEEDBACK FORM -->
+                <div class="card">
+                    <h3 class="card-title" style="margin-bottom:14px;">💬 Submit Platform Feedback</h3>
+                    <form th:action="@{/feedback/submit}" th:object="${feedbackForm}" method="post">
+                        <div class="form-group">
+                            <label>Related Donation (optional)</label>
+                            <select th:field="*{donationId}" class="form-control">
+                                <option value="">General Experience</option>
+                                <option th:each="d : ${userDonations}" th:value="${d.id}" th:text="'#' + ${d.id} + ' — ' + ${d.foodName}"></option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Rating (1–5) *</label>
+                            <select th:field="*{rating}" class="form-control">
+                                <option value="5">⭐⭐⭐⭐⭐ (5 - Excellent)</option>
+                                <option value="4">⭐⭐⭐⭐ (4 - Very Good)</option>
+                                <option value="3">⭐⭐⭐ (3 - Good)</option>
+                                <option value="2">⭐⭐ (2 - Fair)</option>
+                                <option value="1">⭐ (1 - Poor)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Subject *</label>
+                            <input type="text" th:field="*{subject}" class="form-control" required/>
+                        </div>
+                        <div class="form-group">
+                            <label>Comments *</label>
+                            <textarea th:field="*{comments}" class="form-control" required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Submit Feedback</button>
+                    </form>
+                </div>
+
+                <!-- COMPLAINT FORM -->
+                <div class="card">
+                    <h3 class="card-title" style="margin-bottom:14px;">🛡️ File a Safety or Service Complaint</h3>
+                    <form th:action="@{/complaints/submit}" th:object="${complaintForm}" method="post">
+                        <div class="form-group">
+                            <label>Complaint Category *</label>
+                            <select th:field="*{category}" class="form-control">
+                                <option th:each="c : ${complaintCategories}" th:value="${c}" th:text="${c.displayName}"></option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Related Donation (optional)</label>
+                            <select th:field="*{donationId}" class="form-control">
+                                <option value="">Not donation-specific</option>
+                                <option th:each="d : ${userDonations}" th:value="${d.id}" th:text="'#' + ${d.id} + ' — ' + ${d.foodName}"></option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Subject *</label>
+                            <input type="text" th:field="*{subject}" class="form-control" required/>
+                        </div>
+                        <div class="form-group">
+                            <label>Description *</label>
+                            <textarea th:field="*{description}" class="form-control" required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-danger">Submit Complaint to Admin</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- MY COMPLAINTS HISTORY -->
+            <div class="card" th:if="${!#lists.isEmpty(myComplaints)}">
+                <h3 class="card-title" style="margin-bottom:12px;">My Submitted Complaints</h3>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>Category</th><th>Subject</th><th>Status</th><th>Admin Response</th><th>Date</th></tr></thead>
+                        <tbody>
+                        <tr th:each="c : ${myComplaints}">
+                            <td th:text="${c.category.displayName}">Cat</td>
+                            <td th:text="${c.subject}">Subj</td>
+                            <td><span class="badge badge-warning" th:text="${c.status.displayName}">Status</span></td>
+                            <td th:text="${c.adminResponse != null ? c.adminResponse : 'Pending review'}">Resp</td>
+                            <td th:text="${#temporals.format(c.createdAt, 'dd MMM yyyy')}">Date</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

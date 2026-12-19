@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<!-- ======================== HEAD ======================== -->
+<head th:fragment="head(pageTitle)">
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title th:text="${pageTitle} + ' | Left Over Food Sharing Platform'">Left Over Food Sharing Platform</title>
+    <link rel="icon" type="image/svg+xml" th:href="@{/images/logo.svg}"/>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin=""/>
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+
+<!-- ======================== PUBLIC NAVBAR ======================== -->
+<header th:fragment="publicNav" class="public-nav">
+    <div class="public-nav-inner">
+        <a th:href="@{/}" class="brand">
+            <img th:src="@{/images/logo.svg}" alt="FoodShare Logo"/>
+            <span>FoodShare<span class="brand-sub">Left Over Food Sharing</span></span>
+        </a>
+        <nav class="nav-links">
+            <a th:href="@{/}">Home</a>
+            <a th:href="@{/#how-it-works}">How It Works</a>
+            <a th:href="@{/#roles}">Roles</a>
+            <a th:href="@{/about}">About</a>
+        </nav>
+        <div class="nav-actions">
+            <th:block sec:authorize="isAnonymous()">
+                <a th:href="@{/login}" class="btn btn-outline btn-sm">Log In</a>
+                <a th:href="@{/register}" class="btn btn-primary btn-sm">Get Started</a>
+            </th:block>
+            <th:block sec:authorize="isAuthenticated()">
+                <a th:href="@{/dashboard}" class="btn btn-primary btn-sm">Go to Dashboard</a>
+            </th:block>
+        </div>
+    </div>
+</header>
+
+<!-- ======================== SIDEBAR ======================== -->
+<aside th:fragment="sidebar(activeNav)" class="sidebar" id="sidebar">
+    <a th:href="@{/}" class="sidebar-brand">
+        <img th:src="@{/images/logo.svg}" alt="Logo"/>
+        <span>FoodShare</span>
+    </a>
+
+    <div class="sidebar-role-badge" th:if="${currentUser != null}" th:text="${currentUser.role.displayName}">Role</div>
+
+    <nav class="sidebar-nav" th:if="${currentUser != null}">
+        <!-- DONOR MENU -->
+        <th:block th:if="${currentUser.role.name() == 'DONOR'}">
+            <a th:href="@{/donor/dashboard}" class="sidebar-link" th:classappend="${activeNav == 'dashboard'} ? ' active'">📊 Dashboard</a>
+            <a th:href="@{/donor/donations/new}" class="sidebar-link" th:classappend="${activeNav == 'new-donation'} ? ' active'">➕ Add Food Donation</a>
+            <a th:href="@{/donor/donations}" class="sidebar-link" th:classappend="${activeNav == 'my-donations'} ? ' active'">🍱 My Donations</a>
+        </th:block>
+
+        <!-- NGO MENU -->
+        <th:block th:if="${currentUser.role.name() == 'NGO'}">
+            <a th:href="@{/ngo/dashboard}" class="sidebar-link" th:classappend="${activeNav == 'dashboard'} ? ' active'">📊 Dashboard</a>
+            <a th:href="@{/ngo/matches}" class="sidebar-link" th:classappend="${activeNav == 'matches'} ? ' active'">✨ Matched Requests</a>
+            <a th:href="@{/ngo/available}" class="sidebar-link" th:classappend="${activeNav == 'available'} ? ' active'">🗺️ Available Donations</a>
+            <a th:href="@{/ngo/requirements}" class="sidebar-link" th:classappend="${activeNav == 'requirements'} ? ' active'">⚙️ Capacity &amp; Needs</a>
+        </th:block>
+
+        <!-- VOLUNTEER MENU -->
+        <th:block th:if="${currentUser.role.name() == 'VOLUNTEER'}">
+            <a th:href="@{/volunteer/dashboard}" class="sidebar-link" th:classappend="${activeNav == 'dashboard'} ? ' active'">📊 Dashboard</a>
+            <a th:href="@{/volunteer/assignments}" class="sidebar-link" th:classappend="${activeNav == 'assignments'} ? ' active'">🚴 Assigned Pickups</a>
+        </th:block>
+
+        <!-- ADMIN MENU -->
+        <th:block th:if="${currentUser.role.name() == 'ADMIN'}">
+            <a th:href="@{/admin/dashboard}" class="sidebar-link" th:classappend="${activeNav == 'dashboard'} ? ' active'">📊 Overview</a>
+            <a th:href="@{/admin/ngos}" class="sidebar-link" th:classappend="${activeNav == 'ngos'} ? ' active'">✅ NGO Verification</a>
+            <a th:href="@{/admin/users}" class="sidebar-link" th:classappend="${activeNav == 'users'} ? ' active'">👥 User Management</a>
+            <a th:href="@{/admin/donations}" class="sidebar-link" th:classappend="${activeNav == 'donations'} ? ' active'">🍱 All Donations</a>
+            <a th:href="@{/admin/analytics}" class="sidebar-link" th:classappend="${activeNav == 'analytics'} ? ' active'">📈 Analytics &amp; Reports</a>
+            <a th:href="@{/admin/complaints}" class="sidebar-link" th:classappend="${activeNav == 'complaints'} ? ' active'">🛡️ Complaints &amp; Feedback</a>
+        </th:block>
+
+        <div style="height:1px;background:rgba(255,255,255,0.1);margin:12px 6px;"></div>
+
+        <!-- COMMON LINKS -->
+        <a th:href="@{/notifications}" class="sidebar-link" th:classappend="${activeNav == 'notifications'} ? ' active'">🔔 Notifications</a>
+        <a th:href="@{/profile}" class="sidebar-link" th:classappend="${activeNav == 'profile'} ? ' active'">👤 My Profile</a>
+        <a th:href="@{/feedback}" class="sidebar-link" th:classappend="${activeNav == 'feedback'} ? ' active'"
+           th:if="${currentUser.role.name() != 'ADMIN'}">💬 Feedback &amp; Help</a>
+    </nav>
+
+    <div class="sidebar-footer">
+        <form th:action="@{/logout}" method="post">
+            <button type="submit" class="btn btn-outline btn-sm btn-block" style="background:rgba(255,255,255,0.08);border-color:rgba(255,255,255,0.22);color:#fff;">
+                🚪 Sign Out
+            </button>
+        </form>
+    </div>
+</aside>
+
+<!-- ======================== TOPBAR ======================== -->
+<header th:fragment="topbar(pageHeading)" class="topbar">
+    <div class="topbar-left">
+        <button type="button" class="menu-toggle" id="menuToggle" aria-label="Toggle Menu">☰</button>
+        <h1 class="topbar-title" th:text="${pageHeading}">Dashboard</h1>
+    </div>
+
+    <div class="topbar-right" th:if="${currentUser != null}">
+        <!-- Notification Bell -->
+        <div class="dropdown">
+            <button type="button" class="icon-btn" data-dropdown-toggle aria-label="Notifications">
+                🔔
+                <span class="notif-badge" id="notifCountBadge"
+                      th:text="${unreadNotificationCount}"
+                      th:style="${unreadNotificationCount != null && unreadNotificationCount > 0} ? 'display:inline-flex;' : 'display:none;'">0</span>
+            </button>
+            <div class="dropdown-menu wide">
+                <div class="dropdown-header">
+                    <span>Notifications</span>
+                    <a th:href="@{/notifications}" style="font-size:0.78rem;">View all</a>
+                </div>
+                <div id="notifDropdownList">
+                    <div th:if="${recentNotifications == null || #lists.isEmpty(recentNotifications)}"
+                         class="dropdown-item" style="color:#7B9286;">No notifications yet.</div>
+                    <a th:each="n, iter : ${recentNotifications}" th:if="${iter.index < 5}"
+                       th:href="${n.linkUrl != null ? n.linkUrl : '/notifications'}"
+                       class="dropdown-item"
+                       th:style="${n.read} ? 'opacity:0.72;' : 'background:#F4FBF6;'">
+                        <div class="notif-item-title" th:text="${n.title}">Title</div>
+                        <div class="notif-item-msg" th:text="${n.message}">Message</div>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Profile Dropdown -->
+        <div class="dropdown">
+            <button type="button" class="profile-btn" data-dropdown-toggle>
+                <span class="avatar" th:text="${currentUser.initials}">U</span>
+                <span th:text="${currentUser.fullName}">User</span>
+                <span style="font-size:0.7rem;">▼</span>
+            </button>
+            <div class="dropdown-menu">
+                <div class="dropdown-header" style="flex-direction:column;align-items:flex-start;">
+                    <span th:text="${currentUser.fullName}">Name</span>
+                    <small style="color:#567063;font-weight:500;" th:text="${currentUser.email}">email</small>
+                </div>
+                <a th:href="@{/profile}" class="dropdown-item">👤 My Profile</a>
+                <a th:href="@{/notifications}" class="dropdown-item">🔔 Notifications</a>
+                <form th:action="@{/logout}" method="post">
+                    <button type="submit" class="dropdown-item" style="color:#C0392B;">🚪 Sign Out</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</header>
+
+<!-- ======================== FLASH ALERTS ======================== -->
+<div th:fragment="alerts">
+    <div th:if="${successMessage}" class="alert alert-success" data-autodismiss>
+        <span>✅ <span th:text="${successMessage}">Success</span></span>
+        <button type="button" onclick="this.parentElement.remove()" style="background:none;border:none;cursor:pointer;font-weight:800;color:inherit;">×</button>
+    </div>
+    <div th:if="${errorMessage}" class="alert alert-danger" data-autodismiss>
+        <span>⚠️ <span th:text="${errorMessage}">Error</span></span>
+        <button type="button" onclick="this.parentElement.remove()" style="background:none;border:none;cursor:pointer;font-weight:800;color:inherit;">×</button>
+    </div>
+</div>
+
+<!-- ======================== PUBLIC FOOTER ======================== -->
+<footer th:fragment="footer" class="site-footer">
+    <div class="container">
+        <div class="footer-grid">
+            <div>
+                <div class="brand" style="color:#fff;margin-bottom:12px;">
+                    <img th:src="@{/images/logo.svg}" alt="FoodShare Logo"/>
+                    <span>FoodShare</span>
+                </div>
+                <p style="font-size:0.9rem;color:#C7E0D1;margin:0;">
+                    A smart, sustainable food rescue platform connecting surplus food donors with verified NGOs and dedicated volunteers across Warangal &amp; Hyderabad.
+                </p>
+            </div>
+            <div>
+                <h4>Platform</h4>
+                <a th:href="@{/}">Home</a>
+                <a th:href="@{/about}">About Project</a>
+                <a th:href="@{/#how-it-works}">How It Works</a>
+                <a th:href="@{/#roles}">User Roles</a>
+            </div>
+            <div>
+                <h4>Get Involved</h4>
+                <a th:href="@{/register(role='DONOR')}">Register as Donor</a>
+                <a th:href="@{/register(role='NGO')}">Register NGO</a>
+                <a th:href="@{/register(role='VOLUNTEER')}">Join as Volunteer</a>
+                <a th:href="@{/login}">Sign In</a>
+            </div>
+            <div>
+                <h4>Contact (Capstone Demo)</h4>
+                <p style="font-size:0.88rem;color:#C7E0D1;margin:0 0 6px;">📍 Hanamkonda, Warangal &amp; Hyderabad, Telangana</p>
+                <p style="font-size:0.88rem;color:#C7E0D1;margin:0 0 6px;">✉️ support@foodshare.local</p>
+                <p style="font-size:0.88rem;color:#C7E0D1;margin:0;">📞 +91-98480-00001</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <span>© 2026 Left Over Food Sharing Platform — Final Year BTech Capstone Project</span>
+            <span>Built with Spring Boot 3 · Thymeleaf · MySQL · Leaflet · Chart.js</span>
+        </div>
+    </div>
+</footer>
+
+<!-- ======================== SCRIPTS & LOADER ======================== -->
+<div th:fragment="scripts">
+    <div id="loadingOverlay" class="loading-overlay">
+        <div class="spinner"></div>
+        <strong style="color:#11432F;">Processing request…</strong>
+    </div>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+    <script th:src="@{/js/app.js}"></script>
+</div>
+
+</html>

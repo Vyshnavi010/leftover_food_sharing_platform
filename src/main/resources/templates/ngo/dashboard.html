@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('NGO Dashboard')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar('dashboard')}"></aside>
+    <div class="app-main">
+        <header th:replace="~{fragments/layout :: topbar('NGO Dashboard')}"></header>
+        <main class="content-area">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <div th:if="${ngo.verificationStatus.name() != 'VERIFIED'}" class="alert alert-warning">
+                <span>⏳ <strong>Verification Status: <span th:text="${ngo.verificationStatus.displayName}">PENDING</span></strong> — An administrator must verify your organization (<span th:text="${ngo.registrationNumber}">Reg</span>) before you can accept donations or receive smart matches.</span>
+            </div>
+
+            <div class="stat-grid">
+                <div class="stat-card">
+                    <div>
+                        <div class="stat-label">Food Received</div>
+                        <div class="stat-value" th:text="${receivedKg} + ' kg'">0 kg</div>
+                        <div class="stat-sub" th:text="'~' + ${estimatedMeals} + ' meals served'">~0 meals</div>
+                    </div>
+                    <div class="stat-icon">🍱</div>
+                </div>
+                <div class="stat-card">
+                    <div>
+                        <div class="stat-label">Smart Matches Pending</div>
+                        <div class="stat-value" th:text="${pendingMatchCount}">0</div>
+                        <div class="stat-sub"><a th:href="@{/ngo/matches}">Review requests →</a></div>
+                    </div>
+                    <div class="stat-icon amber">✨</div>
+                </div>
+                <div class="stat-card">
+                    <div>
+                        <div class="stat-label">Active Pickups</div>
+                        <div class="stat-value" th:text="${activePickups}">0</div>
+                        <div class="stat-sub" th:text="${completedCount} + ' completed'">0 completed</div>
+                    </div>
+                    <div class="stat-icon info">🚴</div>
+                </div>
+                <div class="stat-card">
+                    <div>
+                        <div class="stat-label">Available Capacity</div>
+                        <div class="stat-value" th:text="${ngo.currentAvailableCapacityKg} + ' kg'">0 kg</div>
+                        <div class="stat-sub" th:text="'of ' + ${ngo.dailyCapacityKg} + ' kg daily'">daily</div>
+                    </div>
+                    <div class="stat-icon">📦</div>
+                </div>
+            </div>
+
+            <!-- SMART MATCHES PREVIEW -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Top Smart-Matched Donation Requests</h3>
+                    <a th:href="@{/ngo/matches}" class="btn btn-outline btn-sm">View All Matches</a>
+                </div>
+                <div th:if="${#lists.isEmpty(activeMatches)}" class="empty-state">
+                    No active smart-matched requests right now. <a th:href="@{/ngo/available}">Browse available donations →</a>
+                </div>
+                <div class="table-wrap" th:if="${!#lists.isEmpty(activeMatches)}">
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>Score</th>
+                            <th>Donation</th>
+                            <th>Qty &amp; Type</th>
+                            <th>Distance</th>
+                            <th>Deadline</th>
+                            <th>Action</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="m : ${activeMatches}">
+                            <td>
+                                <strong style="color:var(--green-700);font-size:1rem;" th:text="${m.totalScore} + '/100'">0</strong>
+                                <div class="score-bar-track" style="width:76px;"><div class="score-bar-fill" th:style="'width:' + ${m.totalScore} + '%;'"></div></div>
+                            </td>
+                            <td>
+                                <strong th:text="${m.donation.foodName}">Food</strong>
+                                <div style="font-size:0.76rem;color:var(--text-muted);" th:text="'Allergens: ' + ${m.donation.allergenInfo}">Allergens</div>
+                            </td>
+                            <td>
+                                <strong th:text="${m.donation.quantityKg} + ' kg'">0</strong>
+                                <span class="badge" th:classappend="${m.donation.foodType.name() == 'VEG'} ? ' badge-veg' : ' badge-nonveg'" th:text="${m.donation.foodType.displayName}">Veg</span>
+                            </td>
+                            <td th:text="${m.distanceKm} + ' km'">2 km</td>
+                            <td><span class="countdown-pill" th:attr="data-deadline=${#temporals.format(m.donation.pickupDeadline, 'yyyy-MM-dd''T''HH:mm:ss')}">--</span></td>
+                            <td>
+                                <a th:href="@{/donations/{id}/track(id=${m.donation.id})}" class="btn btn-primary btn-sm">Inspect &amp; Act</a>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ACCEPTED DONATIONS & VOLUNTEER ASSIGNMENT -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Accepted Donations &amp; Pickup Tracking</h3>
+                </div>
+                <div th:if="${#lists.isEmpty(acceptedDonations)}" class="empty-state">No donations accepted yet.</div>
+                <div class="table-wrap" th:if="${!#lists.isEmpty(acceptedDonations)}">
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>Food Item</th>
+                            <th>Qty</th>
+                            <th>Donor</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="d : ${acceptedDonations}">
+                            <td>
+                                <strong th:text="${d.foodName}">Food</strong>
+                                <div style="font-size:0.76rem;color:var(--text-muted);" th:text="${d.pickupAddress}">Addr</div>
+                            </td>
+                            <td th:text="${d.quantityKg} + ' kg'">0 kg</td>
+                            <td th:text="${d.donor.displayName}">Donor</td>
+                            <td><span class="badge" th:classappend="' ' + ${d.status.cssClass}" th:text="${d.status.displayName}">Status</span></td>
+                            <td>
+                                <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+                                    <a th:href="@{/donations/{id}/track(id=${d.id})}" class="btn btn-outline btn-sm">Manage</a>
+                                    <form th:if="${d.status.name() == 'DELIVERED'}" th:action="@{/ngo/donations/{id}/confirm-delivery(id=${d.id})}" method="post">
+                                        <button type="submit" class="btn btn-primary btn-sm">Confirm Receipt</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

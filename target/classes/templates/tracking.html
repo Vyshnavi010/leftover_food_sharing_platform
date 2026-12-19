@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Donation Tracking')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar('')}"></aside>
+    <div class="app-main">
+        <header th:replace="~{fragments/layout :: topbar('Live Donation Tracking')}"></header>
+        <main class="content-area" th:attr="data-track-donation-id=${donation.id}, data-track-status=${donation.status.name()}">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <!-- HEADER SUMMARY -->
+            <div class="card">
+                <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:16px;">
+                    <div>
+                        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                            <h2 style="margin:0;color:var(--green-900);" th:text="${donation.foodName}">Food</h2>
+                            <span class="badge" th:classappend="' ' + ${donation.status.cssClass}" th:text="${donation.status.displayName}">Status</span>
+                            <span class="badge" th:classappend="${donation.foodType.name() == 'VEG'} ? ' badge-veg' : ' badge-nonveg'" th:text="${donation.foodType.displayName}">Veg</span>
+                        </div>
+                        <p style="margin:6px 0 0;color:var(--text-muted);font-size:0.9rem;">
+                            Donation #<span th:text="${donation.id}">1</span> · Posted by <strong th:text="${donation.donor.displayName}">Donor</strong> · <span th:text="${donation.city}">Warangal</span>
+                        </p>
+                    </div>
+                    <div style="text-align:right;">
+                        <div style="font-size:1.5rem;font-weight:800;color:var(--green-700);" th:text="${donation.quantityKg} + ' kg'">0 kg</div>
+                        <div style="font-size:0.82rem;color:var(--text-muted);" th:text="'~' + ${donation.estimatedMeals} + ' estimated meals'">~0 meals</div>
+                        <span th:if="${!donation.status.terminal}" class="countdown-pill" style="margin-top:6px;"
+                              th:attr="data-deadline=${#temporals.format(donation.pickupDeadline, 'yyyy-MM-dd''T''HH:mm:ss')}">--</span>
+                    </div>
+                </div>
+
+                <!-- VISUAL 9-STEP TIMELINE -->
+                <div class="timeline-bar" style="margin-top:20px;" th:if="${donation.status.stepOrder > 0}">
+                    <div th:each="step : ${timelineSteps}" class="timeline-step"
+                         th:classappend="${donation.status.stepOrder > step.stepOrder} ? ' done' : (${donation.status.stepOrder == step.stepOrder} ? ' active' : '')">
+                        <div class="timeline-dot" th:text="${donation.status.stepOrder > step.stepOrder} ? '✓' : ${step.stepOrder}">1</div>
+                        <div class="timeline-label" th:text="${step.displayName}">Step</div>
+                    </div>
+                </div>
+
+                <div th:if="${donation.status.name() == 'EXPIRED'}" class="alert alert-danger" style="margin-top:16px;margin-bottom:0;">
+                    <span>⛔ This donation passed its pickup deadline and was automatically marked <strong>Expired</strong> for food safety. Distribution is blocked.</span>
+                </div>
+                <div th:if="${donation.status.name() == 'REJECTED'}" class="alert alert-danger" style="margin-top:16px;margin-bottom:0;">
+                    <span>❌ Donation Rejected: <span th:text="${donation.rejectionReason}">Reason</span></span>
+                </div>
+                <div th:if="${donation.status.name() == 'CANCELLED'}" class="alert alert-warning" style="margin-top:16px;margin-bottom:0;">
+                    <span>🚫 Donation Cancelled: <span th:text="${donation.cancellationReason}">Reason</span></span>
+                </div>
+            </div>
+
+            <!-- NGO QUICK ACTIONS -->
+            <div class="card" th:if="${currentUser.role.name() == 'NGO'}">
+                <h3 class="card-title" style="margin-bottom:12px;">NGO Actions</h3>
+                <div th:if="${donation.acceptedNgo == null && !donation.status.terminal && ngoProfile.verificationStatus.name() == 'VERIFIED'}">
+                    <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;">
+                        <form th:action="@{/ngo/donations/{id}/accept(id=${donation.id})}" method="post"
+                              data-confirm="Confirm accepting this donation? You must inspect food safety physically at pickup.">
+                            <button type="submit" class="btn btn-primary">✅ Accept Donation</button>
+                        </form>
+                        <form th:action="@{/ngo/donations/{id}/reject(id=${donation.id})}" method="post" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                            <input type="text" name="reason" class="form-control" style="width:260px;" placeholder="Reason (optional or safety issue)"/>
+                            <label style="display:inline-flex;align-items:center;gap:5px;margin:0;font-size:0.82rem;">
+                                <input type="checkbox" name="safetyConcern" value="true"/> Safety concern
+                            </label>
+                            <button type="submit" class="btn btn-danger btn-sm">Decline</button>
+                        </form>
+                    </div>
+                </div>
+
+                <div th:if="${donation.acceptedNgo != null && donation.acceptedNgo.id == ngoProfile.id}">
+                    <div th:if="${donation.status.name() == 'ACCEPTED' || donation.status.name() == 'VOLUNTEER_ASSIGNED'}">
+                        <form th:action="@{/ngo/donations/{id}/assign(id=${donation.id})}" method="post" class="filter-bar" style="margin-bottom:0;">
+                            <div class="form-group">
+                                <label>Assign Available Volunteer</label>
+                                <select name="volunteerId" class="form-control" required>
+                                    <option th:each="v : ${availableVolunteers}" th:value="${v.id}"
+                                            th:text="${v.user.fullName} + ' — ' + ${v.vehicleType.displayName} + ' (' + ${v.user.city} + ', max ' + ${v.maxCapacityKg} + ' kg)'"></option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Pickup Notes</label>
+                                <input type="text" name="pickupNotes" class="form-control" placeholder="e.g., Inspect seal & temperature"/>
+                            </div>
+                            <button type="submit" class="btn btn-primary">🚴 Assign Volunteer</button>
+                        </form>
+                    </div>
+
+                    <div th:if="${donation.status.name() == 'DELIVERED' || donation.status.name() == 'IN_TRANSIT' || donation.status.name() == 'PICKED_UP'}" style="margin-top:12px;">
+                        <form th:action="@{/ngo/donations/{id}/confirm-delivery(id=${donation.id})}" method="post"
+                              data-confirm="Confirm you physically received and inspected this food?">
+                            <input type="text" name="confirmationNotes" class="form-control" style="max-width:420px;display:inline-block;margin-right:8px;" placeholder="Inspection & receipt note"/>
+                            <button type="submit" class="btn btn-primary">🎉 Confirm Final Delivery</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <!-- FOOD & SAFETY DETAILS -->
+                <div class="card">
+                    <h3 class="card-title" style="margin-bottom:12px;">Food &amp; Safety Details</h3>
+                    <img th:src="${donation.imagePath != null ? donation.imagePath : '/images/sample-veg-meal.svg'}"
+                         style="width:100%;max-height:200px;object-fit:cover;border-radius:12px;margin-bottom:14px;border:1px solid var(--border);" alt="Food image"/>
+                    <table>
+                        <tbody>
+                        <tr><th>Category</th><td th:text="${donation.category.displayName}">Category</td></tr>
+                        <tr><th>Prepared At</th><td th:text="${#temporals.format(donation.preparedAt, 'dd MMM yyyy, HH:mm')}">Date</td></tr>
+                        <tr><th>Pickup Deadline</th><td th:text="${#temporals.format(donation.pickupDeadline, 'dd MMM yyyy, HH:mm')}">Date</td></tr>
+                        <tr><th>Storage Condition</th><td th:text="${donation.storageCondition.displayName}">Hot</td></tr>
+                        <tr><th>Allergens</th><td><strong style="color:var(--amber-600);" th:text="${donation.allergenInfo}">None</strong></td></tr>
+                        <tr><th>Handling Notes</th><td th:text="${donation.handlingInstructions != null ? donation.handlingInstructions : 'Standard hygienic transport'}">Notes</td></tr>
+                        <tr><th>Pickup Address</th><td th:text="${donation.pickupAddress}">Address</td></tr>
+                        <tr><th>Assigned NGO</th><td th:text="${donation.acceptedNgo != null ? donation.acceptedNgo.organizationName : 'Awaiting acceptance'}">NGO</td></tr>
+                        <tr th:if="${assignment != null}"><th>Assigned Volunteer</th><td th:text="${assignment.volunteer.user.fullName} + ' (' + ${assignment.volunteer.vehicleType.displayName} + ' · ' + ${assignment.assignmentStatus.displayName} + ')'">Vol</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- LEAFLET MAP -->
+                <div class="card">
+                    <h3 class="card-title" style="margin-bottom:12px;">Pickup &amp; NGO Route Map</h3>
+                    <div id="trackMap" class="map-box" style="height:340px;"></div>
+                    <div class="form-hint" style="margin-top:8px;">Green pin: Donor pickup location · Orange pin: Accepted NGO destination</div>
+                </div>
+            </div>
+
+            <!-- SMART MATCHING SCORES -->
+            <div class="card" th:if="${!#lists.isEmpty(matches)}">
+                <h3 class="card-title" style="margin-bottom:12px;">Smart Matching Breakdown (Weighted Score 0–100)</h3>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>Rank</th>
+                            <th>NGO Organization</th>
+                            <th>Distance</th>
+                            <th>Dist (30%)</th>
+                            <th>Req (25%)</th>
+                            <th>Urg (20%)</th>
+                            <th>Avail (15%)</th>
+                            <th>Compat (10%)</th>
+                            <th>Total Score</th>
+                            <th>Status</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="m : ${matches}">
+                            <td><strong th:text="'#' + ${m.rankOrder}">#1</strong></td>
+                            <td th:text="${m.ngo.organizationName}">NGO</td>
+                            <td th:text="${m.distanceKm} + ' km'">2 km</td>
+                            <td th:text="${m.distanceScore}">0</td>
+                            <td th:text="${m.requirementScore}">0</td>
+                            <td th:text="${m.urgencyScore}">0</td>
+                            <td th:text="${m.availabilityScore}">0</td>
+                            <td th:text="${m.compatibilityScore}">0</td>
+                            <td>
+                                <strong style="color:var(--green-700);" th:text="${m.totalScore} + '/100'">0</strong>
+                                <div class="score-bar-track" style="width:90px;"><div class="score-bar-fill" th:style="'width:' + ${m.totalScore} + '%;'"></div></div>
+                            </td>
+                            <td><span class="badge badge-primary" th:text="${m.matchStatus.displayName}">Notified</span></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- STATUS HISTORY AUDIT LOG -->
+            <div class="card">
+                <h3 class="card-title" style="margin-bottom:12px;">Audit Status History</h3>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>Timestamp</th>
+                            <th>Transition</th>
+                            <th>Actor / Role</th>
+                            <th>Notes</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="h : ${history}">
+                            <td style="white-space:nowrap;" th:text="${#temporals.format(h.createdAt, 'dd MMM yyyy, HH:mm')}">Time</td>
+                            <td>
+                                <span th:if="${h.fromStatus != null}" th:text="${h.fromStatus.displayName} + ' → '"></span>
+                                <strong th:text="${h.toStatus.displayName}">Status</strong>
+                            </td>
+                            <td th:text="${h.changedByUser != null ? h.changedByUser.fullName + ' (' + h.changedByRole + ')' : 'SYSTEM'}">Actor</td>
+                            <td th:text="${h.notes}">Notes</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+<script th:inline="javascript">
+    const dLat = /*[[${donation.latitude}]]*/ 17.9689;
+    const dLon = /*[[${donation.longitude}]]*/ 79.5940;
+    const dName = /*[[${donation.foodName}]]*/ 'Pickup';
+    const dAddr = /*[[${donation.pickupAddress}]]*/ '';
+    const ngoLat = /*[[${donation.acceptedNgo != null ? donation.acceptedNgo.user.latitude : null}]]*/ null;
+    const ngoLon = /*[[${donation.acceptedNgo != null ? donation.acceptedNgo.user.longitude : null}]]*/ null;
+    const ngoName = /*[[${donation.acceptedNgo != null ? donation.acceptedNgo.organizationName : null}]]*/ null;
+
+    const map = L.map('trackMap').setView([dLat, dLon], 13);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+
+    const donorPopup = document.createElement('div');
+    const donorTitle = document.createElement('b');
+    donorTitle.textContent = 'Pickup: ' + dName;
+    donorPopup.appendChild(donorTitle);
+    donorPopup.appendChild(document.createElement('br'));
+    donorPopup.appendChild(document.createTextNode(dAddr || ''));
+
+    L.circleMarker([dLat, dLon], { radius: 9, color: '#1B6B4A', fillColor: '#25855C', fillOpacity: 0.9 })
+        .addTo(map)
+        .bindPopup(donorPopup).openPopup();
+
+    if (ngoLat && ngoLon) {
+        const ngoPopup = document.createElement('div');
+        const ngoTitle = document.createElement('b');
+        ngoTitle.textContent = 'NGO Destination: ' + ngoName;
+        ngoPopup.appendChild(ngoTitle);
+
+        L.circleMarker([ngoLat, ngoLon], { radius: 9, color: '#C86D1F', fillColor: '#E68A39', fillOpacity: 0.9 })
+            .addTo(map)
+            .bindPopup(ngoPopup);
+
+        const routePts = [];
+        routePts.push([dLat, dLon]);
+        routePts.push([ngoLat, ngoLon]);
+        const line = L.polyline(routePts, { color: '#1B6B4A', weight: 3, dashArray: '6,8' }).addTo(map);
+        map.fitBounds(line.getBounds().pad(0.25));
+    }
+</script>
+</body>
+</html>

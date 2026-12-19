@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Assigned Pickups')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar('assignments')}"></aside>
+    <div class="app-main">
+        <header th:replace="~{fragments/layout :: topbar('My Pickup Assignments')}"></header>
+        <main class="content-area">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <div class="card">
+                <div class="card-header"><h3 class="card-title">All Pickup &amp; Delivery Tasks</h3></div>
+                <div th:if="${#lists.isEmpty(assignments)}" class="empty-state">No pickup assignments yet.</div>
+
+                <div th:each="a : ${assignments}" style="border:1.5px solid var(--border);border-radius:14px;padding:18px;margin-bottom:14px;background:var(--cream-50);">
+                    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:12px;">
+                        <div>
+                            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px;">
+                                <span class="badge badge-primary" th:text="${a.assignmentStatus.displayName}">Status</span>
+                                <span class="badge" th:classappend="${a.donation.foodType.name() == 'VEG'} ? ' badge-veg' : ' badge-nonveg'" th:text="${a.donation.foodType.displayName}">Veg</span>
+                                <span th:if="${!a.donation.status.terminal}" class="countdown-pill" th:attr="data-deadline=${#temporals.format(a.donation.pickupDeadline, 'yyyy-MM-dd''T''HH:mm:ss')}">--</span>
+                            </div>
+                            <h3 style="margin:0 0 6px;color:var(--green-900);" th:text="${a.donation.foodName}">Food</h3>
+                            <div style="font-size:0.86rem;color:var(--text-muted);line-height:1.6;">
+                                <strong>Quantity:</strong> <span th:text="${a.donation.quantityKg} + ' kg'">0</span> · <strong>Storage:</strong> <span th:text="${a.donation.storageCondition.displayName}">Hot</span> · <strong>Allergens:</strong> <span th:text="${a.donation.allergenInfo}">None</span><br/>
+                                <strong>Pickup (Donor):</strong> <span th:text="${a.donation.donor.displayName} + ' — ' + ${a.donation.pickupAddress}">Addr</span><br/>
+                                <strong>Deliver (NGO):</strong> <span th:text="${a.ngo.organizationName} + ' — ' + ${a.ngo.user.address}">NGO Addr</span>
+                            </div>
+                        </div>
+                        <a th:href="@{/donations/{id}/track(id=${a.donation.id})}" class="btn btn-outline btn-sm">🗺️ View Route Map</a>
+                    </div>
+
+                    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--border);align-items:center;">
+                        <!-- ASSIGNED: Accept / Reject -->
+                        <th:block th:if="${a.assignmentStatus.name() == 'ASSIGNED'}">
+                            <form th:action="@{/volunteer/assignments/{id}/respond(id=${a.id})}" method="post">
+                                <input type="hidden" name="accept" value="true"/>
+                                <button type="submit" class="btn btn-primary btn-sm">✅ Accept Assignment</button>
+                            </form>
+                            <form th:action="@{/volunteer/assignments/{id}/respond(id=${a.id})}" method="post" style="display:flex;gap:6px;">
+                                <input type="hidden" name="accept" value="false"/>
+                                <input type="text" name="reason" class="form-control" style="padding:5px 10px;width:200px;" placeholder="Reason to decline"/>
+                                <button type="submit" class="btn btn-danger btn-sm">Decline</button>
+                            </form>
+                        </th:block>
+
+                        <!-- ACCEPTED: Mark Picked Up -->
+                        <th:block th:if="${a.assignmentStatus.name() == 'ACCEPTED'}">
+                            <form th:action="@{/volunteer/assignments/{id}/status(id=${a.id})}" method="post" style="display:flex;gap:8px;flex-wrap:wrap;">
+                                <input type="hidden" name="status" value="PICKED_UP"/>
+                                <input type="text" name="notes" class="form-control" style="padding:5px 10px;width:240px;" placeholder="Condition note after visual check"/>
+                                <button type="submit" class="btn btn-primary btn-sm">📦 Confirm Food Collected</button>
+                            </form>
+                        </th:block>
+
+                        <!-- PICKED_UP: Mark In Transit or Delivered -->
+                        <th:block th:if="${a.assignmentStatus.name() == 'PICKED_UP'}">
+                            <form th:action="@{/volunteer/assignments/{id}/status(id=${a.id})}" method="post">
+                                <input type="hidden" name="status" value="IN_TRANSIT"/>
+                                <button type="submit" class="btn btn-cream btn-sm">🚚 Mark In Transit</button>
+                            </form>
+                            <form th:action="@{/volunteer/assignments/{id}/status(id=${a.id})}" method="post">
+                                <input type="hidden" name="status" value="DELIVERED"/>
+                                <button type="submit" class="btn btn-primary btn-sm">🏁 Confirm Delivered</button>
+                            </form>
+                        </th:block>
+
+                        <!-- IN_TRANSIT: Mark Delivered -->
+                        <th:block th:if="${a.assignmentStatus.name() == 'IN_TRANSIT'}">
+                            <form th:action="@{/volunteer/assignments/{id}/status(id=${a.id})}" method="post" style="display:flex;gap:8px;flex-wrap:wrap;">
+                                <input type="hidden" name="status" value="DELIVERED"/>
+                                <input type="text" name="notes" class="form-control" style="padding:5px 10px;width:240px;" placeholder="Handover note"/>
+                                <button type="submit" class="btn btn-primary btn-sm">🏁 Confirm Delivered to NGO</button>
+                            </form>
+                        </th:block>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

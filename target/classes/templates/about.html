@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('About the Project')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: publicNav}"></header>
+
+<section class="section section-cream">
+    <div class="container" style="max-width:920px;">
+        <div class="section-head">
+            <div class="section-eyebrow">Final-Year BTech Capstone Project</div>
+            <h2>About Left Over Food Sharing Platform</h2>
+            <p>Bridging food surplus and food insecurity through layered software engineering, geospatial matching, and transparent safety workflows.</p>
+        </div>
+
+        <div class="card">
+            <h3 class="card-title" style="margin-bottom:10px;">Project Objective</h3>
+            <p style="color:var(--text-muted);margin:0;">
+                Every day, edible food from restaurants, hotels, college hostels, weddings, and households goes to waste while nearby shelters and community kitchens lack sufficient meals. This platform automates discovery and dispatch by pairing donors with verified NGOs using the Haversine distance formula and a five-factor weighted matching score.
+            </p>
+        </div>
+
+        <div class="grid-2">
+            <div class="card">
+                <h3 class="card-title" style="margin-bottom:10px;">Technology Stack</h3>
+                <ul style="color:var(--text-muted);padding-left:18px;margin:0;line-height:1.9;">
+                    <li><strong>Backend:</strong> Java 17+, Spring Boot 3, Spring Security</li>
+                    <li><strong>Persistence:</strong> Spring Data JPA, Hibernate, MySQL</li>
+                    <li><strong>Frontend:</strong> HTML5, CSS3, JavaScript, Thymeleaf</li>
+                    <li><strong>Visualization:</strong> Chart.js &amp; Leaflet (OpenStreetMap)</li>
+                    <li><strong>Build Tool:</strong> Apache Maven</li>
+                </ul>
+            </div>
+            <div class="card">
+                <h3 class="card-title" style="margin-bottom:10px;">Food Safety Principles</h3>
+                <ul style="color:var(--text-muted);padding-left:18px;margin:0;line-height:1.9;">
+                    <li>Mandatory preparation time, deadline &amp; storage disclosures</li>
+                    <li>Explicit allergen declaration on every listing</li>
+                    <li>Scheduled background task auto-expires overdue donations</li>
+                    <li>NGOs &amp; volunteers perform physical inspection — never auto-certified</li>
+                    <li>Full immutable donation status history audit trail</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>
